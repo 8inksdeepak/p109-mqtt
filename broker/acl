@@ -1,0 +1,13 @@
+# Subscription roles on the local demonstration broker.
+user p109-reader
+topic read 8inks/p109/simulation/+/+/+
+topic read 8inks/p109/replay/+/+/+
+topic read 8inks/p109/live/+/+/+
+
+user p109-publisher
+topic write 8inks/p109/simulation/+/+/telemetry
+topic write 8inks/p109/simulation/+/+/status
+topic write 8inks/p109/simulation/+/+/profile
+topic write 8inks/p109/simulation/+/+/metadata
+topic write 8inks/p109/simulation/+/+/event
+topic write 8inks/p109/replay/thickness/me01/telemetry

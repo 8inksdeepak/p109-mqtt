@@ -1,0 +1,2300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "8inks P109 measurement envelope 1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "trial_id",
+    "message_id",
+    "publisher_epoch",
+    "sequence",
+    "device_id",
+    "signal_id",
+    "quality",
+    "origin",
+    "unit",
+    "value",
+    "source_timestamp",
+    "received_timestamp"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project": {
+      "const": "P109"
+    },
+    "trial_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "message_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "publisher_epoch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "signal_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "quality": {
+      "enum": [
+        "GOOD",
+        "UNCERTAIN",
+        "BAD",
+        "MISSING"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "SIMULATED",
+        "REPLAY",
+        "REAL"
+      ]
+    },
+    "unit": {
+      "type": "string"
+    },
+    "value": {},
+    "source_timestamp": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "received_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "flow_actual"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "flow_setpoint"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "flow_error"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "pump_rpm"
+        },
+        "unit": {
+          "const": "rpm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "pressure_upstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "pressure_downstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "filter_dp"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "motor_temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "vessel_level"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "dosing"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "recirculating"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "running"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "fault"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir01"
+        },
+        "signal_id": {
+          "const": "temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_1_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_1_ratio"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_1_valve"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "flow_actual"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "flow_setpoint"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "flow_error"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "pump_rpm"
+        },
+        "unit": {
+          "const": "rpm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "pressure_upstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "pressure_downstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "filter_dp"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "motor_temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "vessel_level"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "dosing"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "recirculating"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "running"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "fault"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir02"
+        },
+        "signal_id": {
+          "const": "temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_2_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_2_ratio"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_2_valve"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "flow_actual"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "flow_setpoint"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "flow_error"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "pump_rpm"
+        },
+        "unit": {
+          "const": "rpm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "pressure_upstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "pressure_downstream"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "filter_dp"
+        },
+        "unit": {
+          "const": "bar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "motor_temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "vessel_level"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "dosing"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "recirculating"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "running"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "fault"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir03"
+        },
+        "signal_id": {
+          "const": "temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_3_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_3_ratio"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "layer_3_valve"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_pt10001"
+        },
+        "signal_id": {
+          "const": "temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_pt10002"
+        },
+        "signal_id": {
+          "const": "temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "total_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "edge_left_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "edge_right_flow"
+        },
+        "unit": {
+          "const": "mL/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "vacuum_left"
+        },
+        "unit": {
+          "const": "mbar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "vacuum_right"
+        },
+        "unit": {
+          "const": "mbar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "vacuum_running"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "head_state"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "flushing"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "web_speed"
+        },
+        "unit": {
+          "const": "m/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "web_speed_setpoint"
+        },
+        "unit": {
+          "const": "m/min"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "web_length"
+        },
+        "unit": {
+          "const": "m"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "web_position"
+        },
+        "unit": {
+          "const": "m"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "web_tension"
+        },
+        "unit": {
+          "const": "N"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "centering_deviation"
+        },
+        "unit": {
+          "const": "mm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "station_position"
+        },
+        "unit": {
+          "const": "mm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "coating_angle"
+        },
+        "unit": {
+          "const": "°"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "dryer_temperature"
+        },
+        "unit": {
+          "const": "°C"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "dryer_pressure"
+        },
+        "unit": {
+          "const": "mbar"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "remaining_time"
+        },
+        "unit": {
+          "const": "s"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "dryer_stage"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "heater_on"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "fan_on"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "machine_state"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "position"
+        },
+        "unit": {
+          "const": "mm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "scan_width"
+        },
+        "unit": {
+          "const": "mm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "scan_speed"
+        },
+        "unit": {
+          "const": "mm/s"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "scan_progress"
+        },
+        "unit": {
+          "const": "%"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "direction"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "homed"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "limit_left"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "limit_right"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "motor_on"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "drive_connected"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "thickness_me01"
+        },
+        "signal_id": {
+          "const": "thickness_total"
+        },
+        "unit": {
+          "const": "µm"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "thickness_me01"
+        },
+        "signal_id": {
+          "const": "profile"
+        },
+        "unit": {
+          "const": "µm"
+        },
+        "value": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "required": [
+              "x_mm",
+              "thickness_um"
+            ],
+            "properties": {
+              "x_mm": {
+                "type": "number"
+              },
+              "web_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "thickness_um": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "frame_rate"
+        },
+        "unit": {
+          "const": "fps"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "dropped_frames"
+        },
+        "unit": {
+          "const": "frames"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "frame_index"
+        },
+        "unit": {
+          "const": "frames"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "duration"
+        },
+        "unit": {
+          "const": "s"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "storage"
+        },
+        "unit": {
+          "const": "bytes"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "recording"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "recording_reference"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "axis_01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "camera_01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "coating_cart01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "printum_cc300"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_02"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "pump_03"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "system_pc01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "system_revpi01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir02"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_ir03"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_pt10001"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "temperature_pt10002"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "thickness_me01"
+        },
+        "signal_id": {
+          "const": "heartbeat"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "alarms_engine01"
+        },
+        "signal_id": {
+          "const": "measurement_alarm"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "device_id": {
+          "const": "measurement_recorder01"
+        },
+        "signal_id": {
+          "const": "recording_event"
+        },
+        "unit": {
+          "const": ""
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quality": {
+            "enum": [
+              "UNCERTAIN",
+              "MISSING",
+              "BAD"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "quality": {
+            "const": "MISSING"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal_id": {
+            "const": "profile"
+          },
+          "value": {
+            "type": "array"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scan_id"
+        ]
+      }
+    }
+  ]
+}
