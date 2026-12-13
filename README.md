@@ -60,7 +60,7 @@ For now, use the original instrument files for analysis. A chart shows a selecti
 
 Python checks the trial number, measurement, unit and quality. MQTT carries incoming measurement messages. JavaScript requests the latest readings from the station and draws the graphs. When recording is enabled, the station saves matching numeric readings in a local SQLite database. Node-RED and FlowFuse are optional.
 
-The [illustrated code guide](docs/CODE_GUIDE.md) follows the first thickness reading through the program. It explains how the current screen showed two complete scans from 1,400 individual readings and why the recorded file contains a different count.
+The [illustrated code guide](docs/CODE_GUIDE.md) follows scan `S000001` through the program. The [Thickness Profile page](DASHBOARD.md#thickness-profile) shows a **67.07 µm mean** across 61 simulated points. The value at the 300 mm edge is **68.53 µm**. It explains how the current screen showed two complete scans from 1,400 individual readings and why the recorded file contains a different count.
 
 ## Run a local measurement stream
 
