@@ -22,6 +22,20 @@ This guide explains the expanded **local station application**. The current GitH
 
 **P109 is the engineering project reference. Coating Monitor is the application name.** Keep historical trial IDs and real device identities unchanged. Use matching publishers, subscribers and schemas; do not mix the two contracts above.
 
+## Micro-Epsilon measurement status
+
+**Live Micro-Epsilon integration is still pending.** The current local dashboard can display thickness messages, but its configured machine readers do not yet acquire measurements from the physical Micro-Epsilon gauge.
+
+| Part | Status |
+| --- | --- |
+| Total-thickness value and trend | Display support exists for `thickness/me01/thickness_total`, in µm. |
+| Completed cross-web profiles | Display support exists for messages containing measured positions and thickness points. |
+| Demonstration and historical readings | Synthetic data and supported Micro-Epsilon CSV/CSV.GZ replay exist. These do not establish a live gauge connection. |
+| Physical gauge → reader → MQTT | **Pending:** add and verify the live acquisition adapter. The current RevPi reader covers configured pump/coating-controller inputs, not the gauge. |
+| Live measurement verification | **Pending:** confirm units, scaling, quality, timestamps and actual scan-position association against the instrument. |
+
+Total thickness includes the substrate. The dashboard calculates **wet coating thickness** only when a reading explicitly identifies a wet sample and includes a matching valid substrate reference. An available total-thickness value is not automatically a coating-only measurement. The catalogue's 100 Hz thickness rate belongs to simulation; it is not evidence of live gauge acquisition at 100 samples per second.
+
 ## 1. Follow one value from the machine to the screen
 
 Imagine a pump reports a flow of **42 mL/min**. The reader packages that value, Mosquitto forwards it, Python prepares the display data and the browser draws it.
@@ -99,6 +113,83 @@ The [line-by-line guide](docs/CODE_GUIDE.md) continues through input conversion,
 ## 3. Code by category: frontend, backend and supporting files
 
 All paths below are relative to the current local application folder, `P109_prototype/industrial_rev_b/p109-mqtt/`. Most source files currently sit together in that folder. **Frontend and backend are responsibility categories here; they are not existing directory names.** This documentation update does not move the code or publish the expanded local source.
+
+### Start here: what does a Python file do?
+
+A `.py` file is a text file containing Python instructions. Think of it as one chapter of the application's instruction book. A **function** is a named task inside that chapter, such as converting a reading to JSON or saving a sample. Another part of the application can call that task when needed.
+
+| Coding word | Meaning in this dashboard |
+| --- | --- |
+| Module | An importable Python file, such as `station_trials.py`. |
+| Function | A reusable task, such as `compact()` turning a measurement dictionary into JSON text. The parentheses mean the function can be called. |
+| Input / argument | Information supplied to a function: a value, trial ID or requested time window. |
+| Return value | The result a function gives back to the code that called it. |
+| Variable | A name holding information while the program runs, such as `payload` for a prepared measurement. |
+| Dictionary | Named fields kept together, such as a measurement's value, unit and trial. |
+| Class / object | A class defines a component's data and tasks. An object is a working instance: `DashboardState` defines the component that holds current readings and trends. |
+| Method | A function belonging to an object, such as `state.ingest(...)` accepting a measurement. |
+| Import | Makes code from another module available to this program. It does not start a separate server for that file. |
+| API | The agreed requests the browser can make to Python, such as asking `/api/snapshot` for current display data. |
+
+### Why do we have so many `.py` files?
+
+The current application has **nine Python files in its main folder**. They divide the work: reading instruments, preparing messages, managing display data, answering the browser, saving trials and handling optional access/camera features. This lets a change to one job be reviewed and checked separately. For example, changing a chart label should not require editing the machine reader, and changing trial storage should not require rewriting the MQTT connection.
+
+The number of files does not determine how many servers run or how much bandwidth is used. Combining everything into one file is possible, but it would still contain the same jobs. Some responsibilities are already combined: `coating_monitor_mqtt.py` contains message handling, simulation, replay and storage utilities. The useful question is whether each piece has an understandable responsibility, not whether there are more or fewer files.
+
+Here is the purpose of **each application Python file**, with the main function names translated into everyday language:
+
+| Python file | Main functions or classes | What they do in plain language |
+| --- | --- | --- |
+| `revpi_readonly.py` | `measurements()`, `main()` | Turn checked controller inputs into readings with units; maintain the reader connection and send prepared messages. This is the current pump/coating-controller reader, not a Micro-Epsilon reader. |
+| `coating_monitor_mqtt.py` | `envelope()`, `compact()`, `validate()`, `mqtt_client()`, `replay_records()`, `archive_message()` | Label a reading, convert it to message text, check it, configure its MQTT connection, replay supported old files or save a message. The caller chooses which jobs to use. |
+| `dashboard.py` | `DashboardState.ingest()`, `snapshot()` | Accept a reading, keep the latest values and recent chart history, then prepare a view of that information. |
+| `station_server.py` | `Station.observe()`, `snapshot()`, `handler()`, `main()` | Coordinate incoming messages, optional recording and browser requests; check who may see or change station settings. |
+| `station_trials.py` | `TrialRecordings.start()`, `_replay()` | Select a recording's trial/day and rebuild saved numeric readings when that trial is reopened. |
+| `station_archive.py` | `checked()`, `ReferenceLibrary` | Check and load the fixed historical reference files used by reference mode. This is different from reopening newly recorded trials. |
+| `station_camera.py` | `connection()`, `pairing_png()` | Prepare camera connection details and a pairing QR image. Browser camera recording is handled by JavaScript separately. |
+| `station_tls.py` | `main()` | Prepare certificates for the station's optional HTTPS browser access. This is a setup helper, not the instrument reader. |
+| `team_gateway.py` | `application()`, `main()` | Provide the optional team-access service that forwards permitted requests to the station. |
+
+The `tests/` folder contains additional Python files that check these behaviours; they are not started as part of normal dashboard operation. `.venv/` contains the Python environment and installed libraries, not extra application features to upload to GitHub.
+
+### Which files run together?
+
+Normally, `dashboard.py` starts **one station Python process**. That process uses `station_server.py` and the imported helper modules. The launcher can also start a separate `revpi_readonly.py` process for each configured controller. The existing MQTT broker and the web browser are separate programs. Team access is an optional additional process; certificate preparation is a setup step.
+
+The actual final lines of `dashboard.py` show how one file uses another:
+
+```python
+if __name__ == "__main__":
+    from station_server import main
+    main(DashboardState)
+```
+
+| Line | Plain-language explanation |
+| --- | --- |
+| `if __name__ == "__main__":` | Run this startup block when Python launches this file directly. Importing the file for a test does not run this block. |
+| `from station_server import main` | Make the server's startup function available in the same Python process. |
+| `main(DashboardState)` | Start the station server and tell it which component to use for holding dashboard readings. |
+
+### Read a small function without being a programmer
+
+This is the actual JSON conversion function from `coating_monitor_mqtt.py`:
+
+```python
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+```
+
+| Part | Meaning |
+| --- | --- |
+| `def compact(value):` | Define a task called `compact`. `value` is the information the caller supplies. |
+| `json.dumps(value, ...)` | Convert that information into JSON text. It does not create a file or send a network message. |
+| `ensure_ascii=False` | Keep characters such as `µ` directly in the text. |
+| `separators=(",", ":")` | Omit unnecessary spaces to make the message smaller. |
+| `allow_nan=False` | Reject special non-JSON numbers such as “not a number” or infinity. |
+| `return` | Give the JSON text back to the caller. |
+
+In `client.publish(route, compact(payload), qos=0, retain=False)`, Python first calls `compact` with the prepared measurement. It then supplies the returned text to `publish`, which sends it to the MQTT topic. This is how two small tasks work together. The [line-by-line guide](docs/CODE_GUIDE.md) follows the rest of the path through validation, storage and browser display.
 
 ### 3.1 Frontend: what runs in the browser
 
@@ -323,6 +414,7 @@ These tests verify software behaviour. They do not establish physical calibratio
 
 ## 9. Current limits and development direction
 
+- **Live Micro-Epsilon integration is pending.** Add and verify a physical gauge reader; existing thickness fields, simulation and historical replay do not establish a live connection. See [measurement status](#micro-epsilon-measurement-status).
 - Keep the existing dashboard. FlowFuse, Grafana and alternative databases were evaluated separately; they are not embedded in this application.
 - SQLite is the implemented recorder. A different database needs a measured workload and migration plan; time-series data alone does not require TimescaleDB.
 - Fix old/reordered messages being accepted as fresh, add an explicit browser request timeout, and make historical reference dependencies optional. The naming change did not fix these review findings.
