@@ -1,6 +1,70 @@
-# P109 MQTT
+# P109 | Coating Monitor
 
-Publish, validate and record P109 industrial measurements over MQTT. The same version 1.0 JSON envelope carries simulated process measurements, historical Micro-Epsilon readings and approved live telemetry. CODESYS and Printum operate the equipment. This package handles measurements only.
+**Measurement system prototype · Project update · 13 December 2026**
+
+[What we can show](#what-can-we-show-today) · [Reading the dashboard](#how-do-i-read-the-dashboard) · [First trial](#what-would-we-check-during-a-trial) · [Run the example](#run-a-local-measurement-stream) · [Browser setup](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md)
+
+## Why are we doing this?
+
+If I see a thin area on the foil after a coating trial, my first question is **what changed at that point?** I want to check how much material each pump supplied, how fast the foil moved and what happened in the dryer.
+
+P109 brings these measurements together under one trial number. The aim is to review the result while the setup is still available, so we can decide what to check before the next run. The dashboard reads measurements. The existing machine controls operate the line.
+
+## What can we show today?
+
+We can generate a test run, record the readings and replay supported thickness files. The browser dashboard shows how readings change over time. The expanded local station adds a phone layout, trial selection and a camera preview. We still need to verify a complete coating trial with the instruments, machine readings and video aligned.
+
+| Where to look | What is available |
+| --- | --- |
+| [Main branch](https://github.com/8inksdeepak/p109-mqtt/tree/main) | The measurement tools, simulator, recorder, file replay, data format and tests. Start here to try the example below. |
+| [Operator dashboard branch](https://github.com/8inksdeepak/p109-mqtt/tree/ui/operator-dashboard) | The same tools and a read-only browser dashboard. Follow the [start instructions](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md) on that branch. |
+| Local station preview | The two screenshots below show the expanded station with simulated data. The expanded application and private trial files are outside this repository. |
+
+![Desktop preview of the simulated DEMO trial showing the path of the foil, pump flow and temperature readings](docs/images/overview-demo.png)
+
+*Figure 1. Follow the gold line from the coating roll, through the dryer and back along the return path. The heading says SIMULATION. Every value on this screen was generated for the demonstration.*
+
+## How do I read the dashboard?
+
+1. **Check the trial and the source.** Simulation uses generated values. Replay uses earlier measurements. For a live source, check when each reading arrived and compare it with the machine display.
+2. **Look at the flow and line speed together.** Flow tells us how much material we supply per minute. At the same flow, a faster line spreads that material over a longer piece of foil.
+3. **Check the thickness across the foil.** A scan shows the thickness at different positions from one side to the other. The average can hide a thin area or a thick edge. A coating-only result also needs the thickness of the base foil.
+4. **Review the temperature curve.** A final reading can look normal even if the temperature was higher during drying. The graph shows when to look more closely.
+5. **Leave missing readings empty.** A dash means that the dashboard has no usable value for the field. A measured zero has a different meaning.
+
+### What can we see on a phone?
+
+<img src="docs/images/trends-phone-demo.png" alt="Phone preview of the simulated flow and pressure trends for Dosing 1" width="300">
+
+*Figure 2. In the local station preview, the green line shows how the flow changed. The displayed value is 81.94 millilitres per minute. The pressure below it is 1,578 millibar, which is 1.578 bar. These are sample values for reading the screen.*
+
+## What would we check during a trial?
+
+| Step | What I would check | Why it matters |
+| --- | --- | --- |
+| Before recording | Confirm the trial number, foil reference, units and required sensors. | The recorder and each measurement source need to refer to the same run. |
+| During coating | Check that the readings are changing and being saved. Note the time of any adjustment. | Seeing a value on screen alone cannot confirm that it was saved. |
+| After coating | Reopen the recording and compare the time range, original values and any gaps. | Another person should be able to review the run without looking for separate files. |
+| Before comparing runs | Check the sensor positions, foil movement and device clocks. | Two sensors can see different parts of the foil at the same time. |
+
+### Can I import my own readings?
+
+The [replay command](#replay-a-local-gauge-export) reads supported P086 and P089 gauge exports from a local file. The browser has no general CSV or Excel upload button. Keep original files in private storage and check the units and timestamps before comparing results.
+
+### What is still open?
+
+- Compare each sensor with a known reference and repeat the thickness measurement across the foil.
+- Check that delayed or missing readings and complete scans survive recording and reopening.
+- Match a visible change on the foil to the correct measurement time and position.
+- Ask a second person to reopen the trial and verify the backup against the original data.
+
+For now, use the original instrument files for analysis. A chart shows a selection of points and can leave out short changes.
+
+## How do the readings reach the screen?
+
+A small message carries the trial number, measurement, unit, time and quality. MQTT passes those messages from the source to the recorder and the dashboard. The recorder saves them locally. We can test that path with generated data without connecting to a machine.
+
+The commands below apply to the code published on GitHub. Start with the simulator, then follow the browser setup on the operator dashboard branch if you want to view the readings.
 
 ## Run a local measurement stream
 
@@ -77,4 +141,4 @@ For a persistent subscriber session, use a unique `--client-id` and reopen the s
 python -m unittest discover -s tests -v
 ```
 
-Tests check the schema against the channel catalog, complete scan generation, signed conversion, missing measurements and duplicate handling. With `mosquitto` on `PATH` or the `MOSQUITTO` environment variable set to its executable, the suite also starts disposable loopback brokers and exercises publishing, recording, replay and recovery after an outage. Test gauge rows are synthetic. All executable project logic is in one file. [Python entry point](p109_mqtt.py)
+Tests check the schema against the channel catalog, complete scan generation, signed conversion, missing measurements and duplicate handling. With `mosquitto` on `PATH` or the `MOSQUITTO` environment variable set to its executable, the suite also starts disposable loopback brokers and exercises publishing, recording, replay and recovery after an outage. Test gauge rows are synthetic. [Measurement entry point](p109_mqtt.py)
