@@ -2,11 +2,46 @@
 
 Coating Monitor displays and optionally records measurements from a coating line. It uses **Python, JavaScript, MQTT and SQLite**. The machine controller continues to operate the equipment; starting a recording does not start a pump, dryer or axis.
 
-![Coating Monitor dashboard displaying a simulated coating trial](docs/images/overview-demo.png)
+![Current Coating Monitor Overview in the light theme, showing no connection and unavailable measurements](docs/images/dashboard-light-current.png)
 
-*Dashboard overview. These are software-generated demonstration readings, not a physical trial.*
+*Actual capture of the running local dashboard in Light mode on 13 December 2026. The screen clock reads 21:05:10, the selected trial is LIVE-SWISS and the link reports NOT CONNECTED. No simulated measurements were supplied for this picture.*
 
 [Code explained line by line](docs/CODE_GUIDE.md) | [MQTT, TCP and bandwidth](docs/MQTT_NETWORK.md) | [Timestamps, video and barcodes](docs/TIMESTAMPS_AND_BARCODES.md) | [Operator guide](DASHBOARD.md)
+
+## Read the current dashboard picture
+
+**This screenshot shows the interface while measurement data is unavailable.** A dash (`—`) or **No data** is not a measured zero. The screen alone cannot tell us whether the machine is off, the network is unavailable or a particular source is not integrated.
+
+Read the picture from top to bottom:
+
+| Area in the picture | What it means |
+| --- | --- |
+| **Top information bar** | Shows the connection, alarm information, selected trial, date, line speed, display clock, signed-in role and theme. Here the role is Admin and the theme is Light. The trial field selects the data context; it is not a barcode reader. |
+| **Status strip** | `ALARM STATUS UNAVAILABLE · NO CONNECTION` means the dashboard lacks current connection/alarm information. It does not mean there are zero machine alarms. |
+| **Process flow** | Illustrates the path from three dosing pumps to coating at Module 1, the dryer at Module 2, web handling at Module 4 and the return path. The right-hand inset illustrates a thickness scan across the web width. The drawing explains the arrangement; it does not verify installed or connected hardware. |
+| **Four main reading cards** | Wet coating thickness in µm, line speed in m/min, reported total coating flow in mL/min and dryer temperature in °C. All four show unavailable data in this capture. Total flow is a separate source signal; the screen does not automatically add the three pump readings. |
+| **Machine state** | Displays reported web length/tension, remaining time, dryer stage, heater/fan, coating-head state and vacuum. `— / NO DATA` means a usable machine-state message is unavailable. |
+| **Layer dosing** | Displays each coating layer's flow, ratio and valve state when supplied. Rows 1–3 are display positions, not evidence that all three layers are currently operating. |
+| **Dosing pumps** | Groups each pump's flow, upstream pressure, downstream pressure, filter pressure difference (`Δp`) and motor temperature. The existing readers supply only their verified subset; some fields have no live mapping yet. |
+| **Temperatures** | Groups three infrared readings, two Pt100 readings and an additional probe. Empty cards do not establish that the sensors are physically present, connected or calibrated. |
+| **Device footer** | Lists the expected devices and their communication indicators. The grey indicators in this capture provide no current online evidence. A future online/reporting indication describes recent data or heartbeat evidence, not proof that a motor is running. |
+| **Start recording** | Starts optional numeric recording for the selected trial when permitted. It does not start the machine or video capture. The button was not activated while taking this picture. |
+
+**Wet thickness needs more than a gauge number.** It requires an explicitly wet sample and a valid matching bare-substrate reference. The physical Micro-Epsilon acquisition connection is still pending; the thickness illustration and card do not establish a working live gauge connection.
+
+The header's **CLOCK** is the current display clock. The field labelled **TRIAL DATE currently shows today's Zurich-calendar date**, not a verified acquisition date. Neither field timestamps each measurement. See [timestamps, video and barcodes](docs/TIMESTAMPS_AND_BARCODES.md) for the actual measurement and video time fields.
+
+### What the tabs open
+
+| Tab | Purpose |
+| --- | --- |
+| **Overview** | The process drawing and grouped readings shown in this picture. |
+| **Thickness Profile** | Completed thickness scans or the selected historical reference profile. A chart requires appropriate source data. |
+| **Trends** | Graphs how the available measurements change over time. The current chart/export timeline has the limits described in the timestamp guide. |
+| **Camera** | The separate camera view and available recording controls. Video and numeric recording remain separate. |
+| **Drive** | Displays available axis/drive information; the dashboard has no machine-control endpoints. |
+| **Diagnostics** | Helps inspect data availability, messages and connection status. |
+| **Settings** | Provides the station's display and data-view preferences for permitted roles. |
 
 ## Which code does this guide describe?
 
