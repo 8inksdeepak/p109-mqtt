@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P109 | Process dashboard</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--surface:#fff;--line:#dce2e8;--ink:#172632;--sub:#60717e;--accent:#116b77;--warn:#946200;--bad:#a62b30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172632;color:#fff;padding:19px max(24px,calc((100vw - 1300px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:720;letter-spacing:-.4px}.brand span{color:#a7bac5;font-size:13px;font-weight:500;display:block;letter-spacing:0}
+.mode{display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap}.mode b{border:1px solid #708591;border-radius:4px;padding:4px 9px;letter-spacing:.7px}.status{display:flex;gap:7px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:#c2cbd1}.dot.online{background:#65d4a0}
+main{max-width:1348px;margin:auto;padding:28px 24px 40px}.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}h1{font-size:26px;letter-spacing:-.6px;margin:0}h2{font-size:16px;margin:0 0 12px;font-weight:650}p{margin:0}.muted{color:var(--sub);font-size:13px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}.metric .label{font-size:13px;color:var(--sub)}.reading{font-size:32px;font-weight:650;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:5px 0 1px;line-height:1.2}.reading small{font-size:14px;font-weight:500;color:var(--sub);letter-spacing:0;white-space:nowrap}.quality{font-size:12px;min-height:18px;color:var(--sub)}.quality.warn,.warn{color:var(--warn)}.quality.bad,.bad{color:var(--bad)}
+.event{border:1px solid var(--line);background:var(--surface);padding:11px 15px;border-radius:7px;margin:15px 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.event strong{font-size:13px}.event p{font-size:14px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.chart-head h2{margin-bottom:3px}.chart{width:100%;height:auto;min-height:180px;display:block}.chart text{font:11px system-ui;fill:var(--sub)}.chart .grid{stroke:#e6ebef;stroke-width:1}.chart .curve{stroke:var(--accent);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}.chart .axis{stroke:#b9c5cd}.chart .empty{font-size:13px}.chart-note{min-height:20px;font-size:12px;color:var(--sub)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th{font-size:12px;color:var(--sub);font-weight:550}td:last-child,th:last-child{text-align:left}tr:last-child td{border-bottom:0}
+details{margin-top:14px}summary{cursor:pointer;font-weight:650}summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}.detail-grid .label{color:var(--sub);font-size:13px}.detail-grid .reading{font-size:23px}.foot{margin-top:18px;font-size:12px;color:var(--sub)}.connection-note{margin-top:6px;color:var(--sub);font-size:13px}
+@media(max-width:850px){.kpis,.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.reading{font-size:28px}}
+@media(max-width:470px){main{padding:18px 12px}header{padding:16px 14px}.card{padding:13px}.kpis{gap:8px}.reading{font-size:24px}.reading small{display:block;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">8inks / P109<span>Process monitoring</span></div><div class="mode"><b id="mode">WAITING</b><span class="status"><i id="dot" class="dot"></i><span id="connection">Connecting</span></span></div></header>
+<main>
+<div class="heading"><h1>Overview</h1><p id="trial" class="muted"></p></div>
+<section class="kpis" id="kpis" aria-label="Key process measurements"></section>
+<div class="event" aria-live="polite"><strong>Latest measurement event</strong><p id="event">Waiting for measurements</p></div>
+<section class="charts">
+<article class="card"><div class="chart-head"><h2>Cross-web thickness profile</h2><span class="muted">Last complete scan</span></div><svg id="profile" class="chart" viewBox="0 0 540 240" role="img" aria-label="Thickness in micrometres across the web"></svg><p class="chart-note" id="profile-note">Waiting for a scan</p></article>
+<article class="card"><div class="chart-head"><h2>Thickness trend</h2><span class="muted">Last 60 seconds</span></div><svg id="trend" class="chart" viewBox="0 0 540 240" role="img" aria-label="Recent total thickness over time"></svg><p class="chart-note" id="trend-note">Waiting for readings</p></article>
+</section>
+<section class="card">
+<h2>Pump overview</h2>
+<div class="table-wrap"><table><thead><tr><th>Pump</th><th>Flow (mL/min)</th><th>Setpoint (mL/min)</th><th>Upstream (bar)</th><th>Downstream (bar)</th><th>Filter ΔP (bar)</th><th>Status</th></tr></thead><tbody id="pumps"></tbody></table></div>
+<p class="connection-note">Unavailable and stale readings are shown as —.</p>
+</section>
+<details class="card"><summary>Additional process measurements</summary><div id="details" class="detail-grid"></div></details>
+<p class="foot">Read-only monitoring · Not a machine-control or safety system. Freshness refers to time received by this dashboard, not instrument timestamp. No data are archived here.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const defs=[
+["Total flow","coating/cart01/total_flow","mL/min",1],
+["Total thickness","thickness/me01/thickness_total","µm",2],
+["Web speed","printum/cc300/web_speed","m/min",2],
+["Dryer temperature","printum/cc300/dryer_temperature","°C",1]
+];
+const extra=[
+["IR 01","temperature/ir01/temperature","°C",1],["IR 02","temperature/ir02/temperature","°C",1],
+["IR 03","temperature/ir03/temperature","°C",1],["Pt100 01","temperature/pt10001/temperature","°C",1],
+["Pt100 02","temperature/pt10002/temperature","°C",1],["Web tension","printum/cc300/web_tension","N",1],
+["Web length","printum/cc300/web_length","m",2],["Scan position","axis/01/position","mm",1],
+["Scan progress","axis/01/scan_progress","%",0]
+];
+function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
+function makeMetrics(root,items){return items.map(([label,key,unit,digits])=>{
+const card=make("div",root.id==="kpis"?"card metric":"metric");
+const title=make("p","label",label),read=make("p","reading"),val=make("span","","—"),suffix=make("small","",unit),q=make("p","quality","Waiting");
+read.append(val,document.createTextNode(" "),suffix);card.append(title,read,q);root.append(card);
+return {key,digits,val,q};
+})}
+const metricNodes=[...makeMetrics($("kpis"),defs),...makeMetrics($("details"),extra)];
+const pumpRows=[1,2,3].map(i=>{
+const tr=make("tr");tr.append(make("td","","Pump "+String(i).padStart(2,"0")));
+const cells=Array.from({length:6},()=>{const td=make("td","","—");tr.append(td);return td});
+$("pumps").append(tr);return {prefix:"pump/0"+i+"/",cells};
+});
+function fresh(s,key,maxAge=4){
+const p=s.values[key];
+if(!s.connected||!p)return {label:"Unavailable",value:null};
+if(p.age>maxAge)return {label:"Stale",value:null};
+if(p.quality==="BAD"||p.quality==="MISSING"||p.value===null)return {label:p.quality==="BAD"?"Invalid":"Missing",value:null};
+return {label:p.quality==="UNCERTAIN"?"Uncertain":"",value:p.value};
+}
+function number(p,digits){return typeof p.value==="number"&&Number.isFinite(p.value)?p.value.toFixed(digits):"—"}
+function paintMetric(m,s){const p=fresh(s,m.key);m.val.textContent=number(p,m.digits);m.q.textContent=p.label;
+m.q.className="quality"+(p.label==="Uncertain"?" warn":p.label==="Invalid"||p.label==="Missing"?" bad":"")}
+function paintPumps(s){pumpRows.forEach(({prefix,cells})=>{
+["flow_actual","flow_setpoint","pressure_upstream","pressure_downstream","filter_dp"].forEach((key,i)=>{
+const p=fresh(s,prefix+key);cells[i].textContent=number(p,i<2?1:2)+(p.label==="Uncertain"?"*":"");cells[i].title=p.label;cells[i].className=p.label==="Uncertain"?"warn":"";
+});
+const running=fresh(s,prefix+"running"),fault=fresh(s,prefix+"fault");
+let label="—";let cls="";
+if(typeof fault.value==="string"&&fault.value!=="clear"){label=fault.value.replaceAll("_"," ");cls="bad"}
+else if(running.value===true){label="Running";if(fault.value===null){label="Running · fault unknown";cls="warn"}}
+else if(running.value===false){label="Stopped";if(fault.value===null){label="Stopped · fault unknown";cls="warn"}}
+if(running.label==="Uncertain"||fault.label==="Uncertain"){label+=" · uncertain";cls="warn"}
+cells[5].textContent=label;cells[5].className=cls;
+})}
+const NS="http://www.w3.org/2000/svg";
+function svg(tag,attrs={},txt){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(txt!==undefined)n.textContent=txt;return n}
+function chart(node,points,xMin,xMax,xLabel){
+node.replaceChildren();
+const good=points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+if(!good.length){node.append(svg("text",{x:270,y:120,"text-anchor":"middle",class:"empty"},"No data"));return}
+const left=61,right=524,top=16,bottom=193;
+let yMin=Math.min(...good.map(p=>p.y)),yMax=Math.max(...good.map(p=>p.y));
+const pad=Math.max((yMax-yMin)*.12,.1);yMin-=pad;yMax+=pad;
+if(xMax===xMin){xMax=xMin+1}
+const px=x=>left+(x-xMin)/(xMax-xMin)*(right-left);
+const py=y=>bottom-(y-yMin)/(yMax-yMin)*(bottom-top);
+for(let i=0;i<5;i++){
+const y=top+(bottom-top)*i/4;node.append(svg("line",{x1:left,y1:y,x2:right,y2:y,class:"grid"}),svg("text",{x:left-8,y:y+4,"text-anchor":"end"},(yMax-(yMax-yMin)*i/4).toFixed(2)));
+}
+for(let i=0;i<5;i++){
+const x=left+(right-left)*i/4;node.append(svg("line",{x1:x,y1:top,x2:x,y2:bottom,class:"grid"}),svg("text",{x,y:bottom+17,"text-anchor":"middle"},(xMin+(xMax-xMin)*i/4).toFixed(1)));
+}
+node.append(svg("line",{x1:left,y1:bottom,x2:right,y2:bottom,class:"axis"}),svg("text",{x:10,y:11},"µm"),svg("text",{x:(left+right)/2,y:232,"text-anchor":"middle"},xLabel));
+let segment=[];function flush(){if(segment.length>1)node.append(svg("polyline",{points:segment.map(p=>px(p.x)+","+py(p.y)).join(" "),class:"curve"}));else if(segment.length===1)node.append(svg("circle",{cx:px(segment[0].x),cy:py(segment[0].y),r:3,fill:"#116b77"}));segment=[]}
+for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||(segment.length&&p.breakBefore)){flush()}if(Number.isFinite(p.x)&&Number.isFinite(p.y))segment.push(p)}
+flush();
+}
+function render(s){
+$("mode").textContent=({simulation:"SIMULATION",replay:"HISTORICAL REPLAY",live:"LIVE SOURCE"})[s.environment]||"WAITING";
+$("dot").classList.toggle("online",s.connected);
+const receiving=s.connected&&Object.entries(s.values).some(([k,p])=>!k.endsWith("/profile")&&!k.endsWith("/measurement_alarm")&&p.age<=4);
+$("connection").textContent=!s.connected?"Disconnected":receiving?"Receiving measurements":"Connected · waiting for data";
+$("trial").textContent=s.trial?"Trial: "+s.trial:"";
+metricNodes.forEach(m=>paintMetric(m,s));paintPumps(s);
+const ev=s.values["alarms/engine01/measurement_alarm"];
+const event=$("event");
+event.className="";
+if(!receiving||!ev||ev.value===null||ev.quality==="BAD"||ev.quality==="MISSING"){event.textContent="No current event information"}
+else {event.textContent=(ev.value==="clear"?"Last event: clear":String(ev.value))+" · received "+Math.round(ev.age)+" s ago"+(ev.quality==="UNCERTAIN"?" · uncertain":"");if(ev.value!=="clear"||ev.quality==="UNCERTAIN")event.className="warn"}
+const p=s.values["thickness/me01/profile"];
+const points=s.connected&&p&&Array.isArray(p.value)&&["GOOD","UNCERTAIN"].includes(p.quality)?p.value.map(v=>({x:v.x_mm,y:v.thickness_um})).sort((a,b)=>a.x-b.x):[];
+chart($("profile"),points,points.length?points[0].x:0,points.length?points[points.length-1].x:1,"Cross-web position (mm)");
+$("profile-note").textContent=points.length?"Last scan received "+Math.round(p.age)+" s ago"+(p.age>15?" · historical":"")+(p.quality==="UNCERTAIN"?" · uncertain":""):"Waiting for a complete scan";
+const trend=s.connected?s.trend.map((p,i)=>({x:p.seconds,y:p.value,breakBefore:i>0&&p.seconds-s.trend[i-1].seconds>2})): [];
+chart($("trend"),trend,-60,0,"Seconds from now");
+$("trend-note").textContent=trend.some(p=>Number.isFinite(p.y))?"Received samples · display downsampled to 2 Hz"+(s.trend.some(p=>p.quality==="UNCERTAIN")?" · includes uncertain data":""):"Waiting for readings";
+}
+async function refresh(){try{const response=await fetch("/api/snapshot",{cache:"no-store",signal:AbortSignal.timeout(2000)});if(!response.ok)throw Error("Unavailable");render(await response.json())}catch{render({connected:false,values:{},trend:[]})}finally{setTimeout(refresh,500)}}
+refresh();
+</script>
+</body>
+</html>
