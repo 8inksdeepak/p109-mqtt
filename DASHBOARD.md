@@ -24,7 +24,9 @@ I first check the **source** and **trial number** at the top. Then I look at the
 
 The horizontal scale is the position across the foil in millimetres. The vertical scale shows thickness in micrometres. **Scan history** contains two completed scans. Select one to inspect it. The scan shown here is `S000001`.
 
-The mean is **67.07 µm**. The lowest value is **65.82 µm** and the highest is **68.69 µm**. The range is **2.87 µm**. The low point near 95 mm is easy to miss if we only look at the mean. I would compare the same position in the other scan before deciding what to investigate.
+The chart and scan details show **67.07 µm**, the average of all **61 profile points**. At the 300 mm edge the thickness is **68.53 µm**. This is one point in the same scan. The current axis position indicates where the slide is now, even when you select a completed scan. [Check the calculation and the 61 points](docs/CODE_GUIDE.md#4-build-a-thickness-profile).
+
+The profile shows simulated total thickness. The lowest value is **65.82 µm** and the highest is **68.69 µm**. The range is **2.87 µm**. The low point near 95 mm is easy to miss if we only look at the mean. I would compare the same position in the other scan before deciding what to investigate.
 
 Use **Export** while the required scan is available. The numeric recording in this demonstration did not restore the scan lists after reopening. Keep the original data and check the exported positions before finishing the trial.
 

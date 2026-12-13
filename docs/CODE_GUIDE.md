@@ -32,7 +32,9 @@ flowchart TD
 
 ### 1. Prepare the measurement
 
-The first thickness reading in the simulated trial was **69.671608 µm**. The simulator generated one reading every 0.01 seconds. The position at the start of this scan was 0 mm. Here are the fields we need to follow that first number. The full message also carries identifiers and times.
+Follow **scan S000001** from the [Thickness Profile page](../DASHBOARD.md#thickness-profile). On this return pass the gauge started at 300 mm and moved towards 0 mm. Its first reading was **68.531458 µm at 300 mm**. The graph orders points by position, so this first reading appears at the right edge. The box above the graph summarises all 61 profile points.
+
+The following fields come from that first measurement of the selected scan. Its sequence is 601 because the previous pass used readings 1 to 600.
 
 ```json
 {
@@ -40,13 +42,13 @@ The first thickness reading in the simulated trial was **69.671608 µm**. The si
   "origin": "SIMULATED",
   "device_id": "thickness_me01",
   "signal_id": "thickness_total",
-  "value": 69.671608,
+  "value": 68.531458,
   "unit": "µm",
   "quality": "GOOD",
-  "sequence": 1,
-  "x_mm": 0.0,
-  "web_m": 0.0005,
-  "scan_id": "S000000"
+  "sequence": 601,
+  "x_mm": 300.0,
+  "web_m": 0.302632,
+  "scan_id": "S000001"
 }
 ```
 
@@ -82,7 +84,7 @@ The station keeps the latest usable information for each selected channel. It al
 | Pump 1 flow | 81.93583 becomes **81.94 mL/min** | Display rounding changes the number of decimal places. |
 | Pump 1 pressure | 1.578 bar × 1,000 = **1,578 mbar** | The phone trend and the overview can show the same pressure in different units. |
 | Pressure drop across the filter | 1.578 minus 1.315 = **0.263 bar** | The overview rounds this to 0.26 bar. |
-| Total flow | The three unrounded flows add up to about **181.115 mL/min** | The total is calculated before display rounding. Adding the displayed values can differ by 0.01. |
+| Total flow | The three unrounded flows add up to about **181.11495 mL/min** | The total is calculated before display rounding. Adding the displayed values can differ by 0.01. |
 | Wet thickness | Total thickness minus a matching bare-foil reference | This simulation has no qualified wet reference, so the card stays empty. |
 
 <img src="images/trends-phone-demo.png" alt="Dosing 1 on the current phone display showing 81.94 millilitres per minute and 1,578 millibar" width="300">
@@ -103,6 +105,79 @@ After 14 seconds, the simulated gauge had finished two passes and started a thir
 | Minimum | 65.82 µm at about 94.7 mm across the foil |
 | Maximum | 68.69 µm |
 | Difference between maximum and minimum | 2.87 µm |
+
+**How I checked the mean.** I added the 61 exported thickness values for `S000001` and divided by 61. The result is **4091.3010 ÷ 61 = 67.070508 µm**, displayed as **67.07 µm** on desktop and phone. The reading at 300 mm is **68.53 µm**. It describes one edge. The mean of all 600 raw samples on this pass is **67.04 µm**. The profile uses a smaller set of positions, so its mean differs slightly.
+
+<details>
+<summary>Check all 61 simulated points for scan S000001</summary>
+
+The table is sorted by position across the foil, matching the graph. The profile retains four decimal places for thickness. The dashboard rounds the summary after calculating it.
+
+| Position in mm | Thickness in µm |
+| ---: | ---: |
+| 0.000 | 68.6850 |
+| 4.508 | 68.4788 |
+| 9.516 | 68.4190 |
+| 14.524 | 68.1988 |
+| 19.533 | 67.9661 |
+| 24.541 | 67.8585 |
+| 29.549 | 67.4674 |
+| 34.558 | 67.4461 |
+| 39.566 | 67.4492 |
+| 44.574 | 67.1889 |
+| 49.583 | 67.0362 |
+| 54.591 | 67.0330 |
+| 59.599 | 66.7927 |
+| 64.608 | 66.4717 |
+| 69.616 | 66.2811 |
+| 74.624 | 66.2716 |
+| 79.633 | 66.2075 |
+| 84.641 | 66.0297 |
+| 89.649 | 65.8326 |
+| 94.658 | 65.8173 |
+| 99.666 | 65.8686 |
+| 104.674 | 66.0532 |
+| 109.683 | 65.9159 |
+| 114.691 | 66.0763 |
+| 119.699 | 66.1666 |
+| 124.708 | 66.5027 |
+| 129.716 | 66.7862 |
+| 134.725 | 66.6731 |
+| 139.733 | 66.8904 |
+| 144.741 | 67.0640 |
+| 149.750 | 67.2337 |
+| 154.758 | 67.5239 |
+| 159.766 | 67.2541 |
+| 164.775 | 67.6856 |
+| 169.783 | 67.9192 |
+| 174.791 | 67.7524 |
+| 179.800 | 68.0091 |
+| 184.808 | 67.8516 |
+| 189.816 | 67.9045 |
+| 194.825 | 67.6398 |
+| 199.833 | 67.6435 |
+| 204.841 | 67.2803 |
+| 209.850 | 67.3235 |
+| 214.858 | 67.1859 |
+| 219.866 | 66.9663 |
+| 224.875 | 66.7763 |
+| 229.883 | 66.7534 |
+| 234.891 | 66.7162 |
+| 239.900 | 66.2943 |
+| 244.908 | 66.5909 |
+| 249.917 | 66.5191 |
+| 254.925 | 66.2981 |
+| 259.933 | 66.4960 |
+| 264.942 | 66.6061 |
+| 269.950 | 66.6370 |
+| 274.958 | 66.8282 |
+| 279.967 | 67.0073 |
+| 284.975 | 67.3288 |
+| 289.983 | 67.6954 |
+| 294.992 | 68.1208 |
+| 300.000 | 68.5315 |
+
+</details>
 
 The average alone hides the dip near 95 mm. I would select the other scan and check whether it has a low point at the same position. That is a more useful question than deciding whether the mean looks reasonable. A pass or fail decision still needs an agreed tolerance and physical checks.
 
