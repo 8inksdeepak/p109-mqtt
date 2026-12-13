@@ -1,31 +1,54 @@
-# P109 operator dashboard
+# Using Coating Monitor
 
-A dedicated, read-only browser interface for the MQTT measurement stream. No raw JSON, MQTT topics, schema metadata or debug panels appear in the operator view. The existing MQTT recorder and Node-RED example are unchanged.
+**Current station · 13 December 2026** · [Project overview](README.md) · [Code guide](docs/CODE_GUIDE.md)
 
-## Start
+The pictures on this page show the current station in **SIMULATION** mode. Everything shown comes from a 14-second demonstration with trial ID `DEMO`. No machine was connected. Use the installed station to follow the screen instructions. The public measurement examples run separately.
 
-Use the same Python environment as the MQTT project and start the broker as documented in [README.md](README.md). In a separate terminal:
+## Overview
 
-    python dashboard.py --environment simulation --trial demo
+![Coating Monitor showing the coating line, three dosing pumps and the temperatures in the DEMO simulation](docs/images/overview-demo.png)
 
-Open **http://127.0.0.1:8080/** in a browser. Start a test stream in another terminal:
+I first check the **source** and **trial number** at the top. Then I look at the process diagram and compare the readings under it. A green device indicator tells me the software received a status. I still need to check the individual measurements.
 
-    python p109_mqtt.py simulate --trial demo --scenario steady --seconds 60
+| What I see | What it means in this example |
+| --- | --- |
+| Line speed of 3.08 m/min | The simulated foil is travelling just over three metres per minute. |
+| Total flow of 181.11 mL/min | The three displayed flows add up to 81.94 + 58.66 + 40.52 = 181.12 mL/min. The screen rounds the individual values separately, which accounts for the 0.01 difference. |
+| Dryer temperature of 79 °C | This is the simulated dryer reading. The separate infrared and contact sensors measure temperatures at their own positions. |
+| Wet thickness shown as a dash | The simulation has total thickness readings, but it does not supply a valid matching reference for the bare foil and a confirmed wet sample. |
+| Pump 1 pressure difference of 0.26 bar | Pressure before the filter is about 1.58 bar and after it is about 1.32 bar. A change in the difference is a reason to compare both readings over time. |
 
-On Windows, use the project's venv Python executable instead of python if necessary. Use --port 8081 if 8080 is already occupied. For an existing broker, set the P109_MQTT_* reader credentials and TLS settings as described in README.md; do not use publisher credentials.
+## Thickness Profile
 
-## Behavior
+![Latest complete simulated scan across 300 millimetres with a mean of 67.07 micrometres](docs/images/browser-demo.png)
 
-- Shows total flow, measured thickness, web speed, dryer temperature, pump flow and pressures, recent thickness trend, and the last completed cross-web scan.
-- Additional temperatures, tension, web length and scan information are collapsed by default.
-- Source mode is always labeled. Choose simulation, replay or live explicitly using --environment. Do not mix trial data: use --trial, or the first observed measurement trial is selected until reconnect/restart. For a new trial restart with its ID.
-- Invalid, missing, stale or disconnected measurements are not presented as current readings. Scalar freshness is four seconds since receipt; this is not a guarantee of instrument timestamp freshness. Uncertain readings are labeled; the last completed profile is labeled by age. Event information is the latest received event, not an independently verified alarm state.
-- The display is sampled; the MQTT recorder is still responsible for full-rate data and archival. No machine commands, setpoint writes, camera feeds or invented alarm limits are included.
-- The HTTP interface binds only to 127.0.0.1, uses no third-party browser services, and does not expose MQTT credentials. It does not provide web authentication; do not expose it through a network proxy without appropriate authentication and access controls.
+The horizontal scale is the position across the foil in millimetres. The vertical scale shows thickness in micrometres. **Scan history** contains two completed scans. Select one to inspect it. The scan shown here is `S000001`.
 
-## Verify
+The mean is **67.07 µm**. The lowest value is **65.82 µm** and the highest is **68.69 µm**. The range is **2.87 µm**. The low point near 95 mm is easy to miss if we only look at the mean. I would compare the same position in the other scan before deciding what to investigate.
 
-    python -m unittest discover -s tests -v
+Use **Export** while the required scan is available. The numeric recording in this demonstration did not restore the scan lists after reopening. Keep the original data and check the exported positions before finishing the trial.
 
-For a browser smoke test, open the dashboard before starting the simulator, observe the cards and pump values, wait at least six seconds for a complete profile, then stop the simulator and confirm that stale values become unavailable. Stop the broker to verify the disconnected state.
+## Trends
 
+<img src="docs/images/trends-phone-demo.png" alt="Current phone layout showing Dosing 1 flow and pressure during the simulation" width="300">
+
+The phone shows **81.94 mL/min** for Dosing 1 and **1,578 mbar** underneath. On Overview, the same pressure is rounded to **1.58 bar**. The change in unit explains why the numbers look different.
+
+Select the time window that covers the change you want to inspect. A gap means there is no usable point for that part of the trace. The graph groups readings to keep the view manageable. A Trends download contains the displayed series and can contain fewer rows than the original.
+
+## Camera and station pages
+
+- **Camera** shows the current preview. Opening a saved numeric trial does not automatically open an earlier video. The administrator uses **Camera QR** to pair a sending device. Video recording and timing checks are separate from recording numbers.
+- **Drive** shows the slide readings. The machine controller handles movement.
+- **Diagnostics** helps identify missing or delayed input.
+- **Settings** manages station preferences. Administrative functions require the administrator role on the configured station.
+
+## How I check a trial
+
+1. Confirm the source and trial number. A new number typed on the page cannot change what the source is sending.
+2. Check the units and whether every required reading is updating. Note any unavailable channels.
+3. Start numeric recording on the station. Wait for the first saved reading before assuming data is being written.
+4. Save the required scans and keep any video with its trial number and time.
+5. Stop recording and reopen the same trial. Compare the saved times, units, gaps and files with the original measurements. Check the backup independently.
+
+For an explanation of how the software handles this information, see [the code guide](docs/CODE_GUIDE.md).
