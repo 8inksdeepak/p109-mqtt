@@ -53,4 +53,26 @@ Select the time window that covers the change you want to inspect. A gap means t
 4. Save the required scans and keep any video with its trial number and time.
 5. Stop recording and reopen the same trial. Compare the saved times, units, gaps and files with the original measurements. Check the backup independently.
 
-For an explanation of how the software handles this information, see [the code guide](docs/CODE_GUIDE.md).
+## How I would hand a trial over
+
+If I leave the lab after the run, the next person should be able to answer one question without calling me. **Where on the sample did we see a change, and what was happening there?** I would save the following note beside the original files. The note is manual.
+
+| Trial note | What I would enter |
+| --- | --- |
+| Identity | Trial number used by the source, recording day, time zone, material, foil reference, coated face and pass number |
+| One planned change | What we varied, the comparison trial and what we kept the same |
+| Mark on the foil | Which edge is zero, position across the width, location along the foil, lap, observation time and who identified it |
+| Process readings | Requested and measured flow, dosing or return route, pressures on each side of the filter, actual line speed and any missing input |
+| Result | Scan ID, wet or dry condition, centre and both edges, repeat measurement, sensor locations, temperature history and visible observations |
+| Files to keep | Original exports, selected scan, numeric recording, event notes, video and timing log if used, and the checked backup location |
+| Decision | What we know, what is still uncertain, what we want to check next and who will do it |
+
+### What if the readings disagree?
+
+- **Flow looks normal but the coating is thin.** Verify that the pump was feeding its layer. Compare speed and coated width. In the [three simulated trials](README.md#what-can-go-wrong-even-when-the-pump-looks-normal), pump 2 reads 58.66 mL/min in two runs. Only one sends that flow to the head.
+- **The profile looks different on the return scan.** Check actual positions and the direction of travel. Repeat on the same stationary sample before treating a change as a coating defect. On a moving foil the two sweeps can measure different sections.
+- **The drying curve is steady while the appearance changes.** Confirm which surface each sensor saw, where it was mounted and when that section passed it. Check the separate drying observation for the same sample.
+- **A video and a graph appear to disagree.** Check the saved clip, recording start and time difference between devices. Allow for the travel time between the camera and sensor before matching events.
+- **The saved chart looks smoother.** Check the underlying source file and the time window. A chart download can have fewer points than the recording. The screenshot, trend export and original measurement file serve different purposes.
+
+For the code behind these checks, see [how the programs work together](docs/CODE_GUIDE.md#how-the-programs-work-together).
