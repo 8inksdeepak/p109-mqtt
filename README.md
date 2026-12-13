@@ -2,7 +2,7 @@
 
 **Measurement system prototype · Project update · 13 December 2026**
 
-[Code guide](docs/CODE_GUIDE.md) · [What we can show](#what-can-we-show-today) · [Reading the dashboard](#how-do-i-read-the-dashboard) · [First trial](#what-would-we-check-during-a-trial) · [Run the example](#run-a-local-measurement-stream) · [Browser setup](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md)
+[Code guide](docs/CODE_GUIDE.md) · [What we can show](#what-can-we-show-today) · [Reading the dashboard](#how-do-i-read-the-dashboard) · [First trial](#what-would-we-check-during-a-trial) · [Run the example](#run-a-local-measurement-stream) · [Dashboard pages](DASHBOARD.md)
 
 ## Why are we doing this?
 
@@ -12,13 +12,9 @@ P109 brings these measurements together under one trial number. The aim is to re
 
 ## What can we show today?
 
-We can generate a test run, record the readings and replay supported thickness files. The browser dashboard shows how readings change over time. The expanded local station adds a phone layout, trial selection and a camera preview. We still need to verify a complete coating trial with the instruments, machine readings and video aligned.
+The current Coating Monitor has an overview, thickness profiles, trends and a camera page. On the station, an administrator can also inspect the slide, check connections and start or stop numeric recording. We can review a trial from a computer or phone. The complete comparison with the physical instruments is still open.
 
-| Where to look | What is available |
-| --- | --- |
-| [Main branch](https://github.com/8inksdeepak/p109-mqtt/tree/main) | The measurement tools, simulator, recorder, file replay, data format and tests. Start here to try the example below. |
-| [Operator dashboard branch](https://github.com/8inksdeepak/p109-mqtt/tree/ui/operator-dashboard) | The same tools and a read-only browser dashboard. Follow the [start instructions](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md) on that branch. |
-| Local station preview | The two screenshots below show the expanded station with simulated data. The expanded application and private trial files are outside this repository. |
+**Which dashboard is shown here?** All the screens in this guide come from the same 14-second simulation on the current station. Use the installed Coating Monitor to follow [the operator guide](DASHBOARD.md). The public repository provides the measurement examples and documentation. A checkout alone cannot launch the complete station shown here.
 
 ![Desktop preview of the simulated DEMO trial showing the path of the foil, pump flow and temperature readings](docs/images/overview-demo.png)
 
@@ -36,7 +32,7 @@ We can generate a test run, record the readings and replay supported thickness f
 
 <img src="docs/images/trends-phone-demo.png" alt="Phone preview of the simulated flow and pressure trends for Dosing 1" width="300">
 
-*Figure 2. In the local station preview, the green line shows how the flow changed. The displayed value is 81.94 millilitres per minute. The pressure below it is 1,578 millibar, which is 1.578 bar. These are sample values for reading the screen.*
+*Figure 2. On the current station, the green line shows how the flow changed. The displayed value is 81.94 millilitres per minute. The pressure below it is 1,578 millibar, which is 1.578 bar. These are sample values for reading the screen.*
 
 ## What would we check during a trial?
 
@@ -62,15 +58,13 @@ For now, use the original instrument files for analysis. A chart shows a selecti
 
 ## How do the readings reach the screen?
 
-A small message carries the trial number, measurement, unit, time and quality. MQTT passes those messages from the source to the recorder and the dashboard. The recorder saves them locally. We can test that path with generated data without connecting to a machine.
+Python checks the trial number, measurement, unit and quality. MQTT carries incoming measurement messages. JavaScript requests the latest readings from the station and draws the graphs. When recording is enabled, the station saves matching numeric readings in a local SQLite database. Node-RED and FlowFuse are optional.
 
-**What runs the screen?** Python supplies the latest readings. JavaScript in the browser draws the charts. The recorder saves messages independently. Node-RED and FlowFuse are optional.
-
-The [illustrated code guide](docs/CODE_GUIDE.md) follows one simulated thickness reading through the program. It shows the [published dashboard](docs/images/browser-demo.png), explains each file and walks through a seven-second run with 3,243 saved messages. The guide also shows why the recorder saved 700 thickness readings while the screen showed one complete scan.
-
-The commands below apply to the code published on GitHub. Start with the simulator, then follow the browser setup on the operator dashboard branch if you want to view the readings.
+The [illustrated code guide](docs/CODE_GUIDE.md) follows the first thickness reading through the program. It explains how the current screen showed two complete scans from 1,400 individual readings and why the recorded file contains a different count.
 
 ## Run a local measurement stream
+
+The commands below run the public measurement tools independently of the dashboard. They demonstrate message transfer and recording. For the current screen and trial workflow, see [Using Coating Monitor](DASHBOARD.md).
 
 Use Python 3.11 or newer. For the local demonstration, install Eclipse Mosquitto with its `mosquitto_passwd` utility and add both to `PATH`. An existing MQTT 3.1.1 broker can also supply the connection. [Mosquitto downloads](https://mosquitto.org/download/)
 
@@ -115,7 +109,7 @@ A FlowFuse Dashboard chart would be a separate addition. See [where Node-RED and
 | `replay` | `REPLAY` | A local gauge export supplied to the replay command |
 | `live` | `REAL` | An independently mapped, authorized measurement source on the configured broker |
 
-The contract defines 112 device/signal pairs. Each envelope identifies its trial, signal, unit, source and receipt times, quality, publisher epoch, sequence and message ID. Source time may be null. Quality is `GOOD`, `UNCERTAIN`, `BAD` or `MISSING`. A scan profile contains transverse position and thickness for each point. [JSON Schema](schema.json)
+The public example defines 112 device/signal pairs. This count describes the example data format only. Each envelope identifies its trial, signal, unit, source and receipt times, quality, publisher epoch, sequence and message ID. Source time may be null. Quality is `GOOD`, `UNCERTAIN`, `BAD` or `MISSING`. A scan profile contains transverse position and thickness for each point. [JSON Schema](schema.json)
 
 Telemetry, profiles, events and camera metadata use QoS 1. Periodic heartbeats use QoS 0 and are retained as last-known observations. On unexpected disconnection the simulator’s retained QoS 1 last will marks its system heartbeat offline. The publisher queues up to 50,000 pending messages in SQLite per broker address and source environment. If delivery is interrupted, reconnect to the same broker and run `python p109_mqtt.py flush --environment simulation` or select `replay`. Message IDs survive retries. The recorder uses each ID as a primary key and acknowledges QoS 1 after validation and, when selected, database commit.
 
