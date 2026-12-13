@@ -2,7 +2,7 @@
 
 **Measurement system prototype · Project update · 13 December 2026**
 
-[What we can show](#what-can-we-show-today) · [Reading the dashboard](#how-do-i-read-the-dashboard) · [First trial](#what-would-we-check-during-a-trial) · [Run the example](#run-a-local-measurement-stream) · [Browser setup](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md)
+[Code guide](docs/CODE_GUIDE.md) · [What we can show](#what-can-we-show-today) · [Reading the dashboard](#how-do-i-read-the-dashboard) · [First trial](#what-would-we-check-during-a-trial) · [Run the example](#run-a-local-measurement-stream) · [Browser setup](https://github.com/8inksdeepak/p109-mqtt/blob/ui/operator-dashboard/DASHBOARD.md)
 
 ## Why are we doing this?
 
@@ -64,6 +64,10 @@ For now, use the original instrument files for analysis. A chart shows a selecti
 
 A small message carries the trial number, measurement, unit, time and quality. MQTT passes those messages from the source to the recorder and the dashboard. The recorder saves them locally. We can test that path with generated data without connecting to a machine.
 
+**What runs the screen?** Python supplies the latest readings. JavaScript in the browser draws the charts. The recorder saves messages independently. Node-RED and FlowFuse are optional.
+
+The [illustrated code guide](docs/CODE_GUIDE.md) follows one simulated thickness reading through the program. It shows the [published dashboard](docs/images/browser-demo.png), explains each file and walks through a seven-second run with 3,243 saved messages. The guide also shows why the recorder saved 700 thickness readings while the screen showed one complete scan.
+
 The commands below apply to the code published on GitHub. Start with the simulator, then follow the browser setup on the operator dashboard branch if you want to view the readings.
 
 ## Run a local measurement stream
@@ -87,9 +91,15 @@ Open three terminals in the repository root and run one command in each, in orde
 
 Use Ctrl+C to stop the recorder and broker. Omit `--quiet` to print each accepted topic and JSON envelope. On Linux or macOS, use `python3 -m venv .venv` and `.venv/bin/python` for the same commands. If Mosquitto is outside `PATH`, pass its executable path to `broker --mosquitto`. Run the demonstration broker under your regular user account.
 
-## Connect Node-RED or FlowFuse
+## Optional Node-RED example
 
-Import the example flow into Node-RED, open **Simulated gauge readings**, then edit the MQTT broker configuration. In **Security**, enter the `p109-reader` username and its generated password from `~/.p109-mqtt/credentials.json` on the broker computer. Deploy the flow and start the simulator. The Debug sidebar displays each gauge envelope. For a FlowFuse Dashboard widget, `msg.payload.value` contains the thickness in µm and `msg.payload.quality` carries its quality. The loopback example assumes Node-RED and Mosquitto share a network namespace. [Importable subscriber flow](examples/node-red-mqtt-in.json)
+**The dashboard runs with Python and browser JavaScript. You can skip this section.** The [Node-RED example](examples/node-red-mqtt-in.json) lets you see one stream of simulated thickness messages in the Debug panel. It has no FlowFuse Dashboard widgets.
+
+1. With the local demonstration broker running, import the example into Node-RED on the same host and network namespace.
+2. Open **Simulated gauge readings** and edit its MQTT broker configuration. In **Security**, use the local `p109-reader` account and its generated password from `~/.p109-mqtt/credentials.json`. Keep that file private.
+3. Deploy the flow and start the simulator. The Debug panel shows the message. Check `msg.payload.value`, `msg.payload.unit` and `msg.payload.quality` together.
+
+A FlowFuse Dashboard chart would be a separate addition. See [where Node-RED and FlowFuse fit](docs/CODE_GUIDE.md#where-do-node-red-and-flowfuse-fit) for the exact data path.
 
 ## Topics and payloads
 
