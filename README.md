@@ -6,7 +6,7 @@ Coating Monitor displays and optionally records measurements from a coating line
 
 *Dashboard overview. These are software-generated demonstration readings, not a physical trial.*
 
-[Code explained line by line](docs/CODE_GUIDE.md) ? [Operator guide](DASHBOARD.md)
+[Code explained line by line](docs/CODE_GUIDE.md) | [MQTT, TCP and bandwidth](docs/MQTT_NETWORK.md) | [Operator guide](DASHBOARD.md)
 
 ## Which code does this guide describe?
 
@@ -96,37 +96,111 @@ info = client.publish(route, compact(payload), qos=0, retain=False)
 
 The [line-by-line guide](docs/CODE_GUIDE.md) continues through input conversion, packaging, validation, browser requests and the database transaction using actual source excerpts.
 
-## 3. What each file does
+## 3. Code by category: frontend, backend and supporting files
 
-These are the **current local files**, not a claim that every file is already published on GitHub.
+All paths below are relative to the current local application folder, `P109_prototype/industrial_rev_b/p109-mqtt/`. Most source files currently sit together in that folder. **Frontend and backend are responsibility categories here; they are not existing directory names.** This documentation update does not move the code or publish the expanded local source.
 
-| File | Responsibility |
+### 3.1 Frontend: what runs in the browser
+
+| File | What its code does | Change it when you need to... |
+| --- | --- | --- |
+| `dashboard.html` | Provides the page shell and loads browser assets. | Change the document shell or asset imports. |
+| `dashboard.css` | Defines layout, colours, spacing and responsive styles. | Change appearance or phone/tablet layout. |
+| `dashboard.js` | Starts the page, requests sessions and snapshots, handles selections and refreshes the display. | Change browser behaviour, trial selection or refresh handling. |
+| `views.js` | Builds the pages, cards, labels and signal bindings. | Add a measurement card or page field. |
+| `charts.js` | Selects series and renders charts from the snapshot. | Change plotted values, axes or chart behaviour. |
+| `phone-camera.js` | Handles phone-camera preview and browser recording. | Change camera capture behaviour. |
+| `station-assets/` | Holds sign-in HTML/CSS/JavaScript, fonts, icons and other browser resources. | Change sign-in or shared visual assets. |
+
+For example, this function in `dashboard.js` requests JSON from the backend:
+
+```javascript
+async function json(path, options = {}) {
+  const response = await fetch(path, { cache: "no-store", ...options });
+  if (response.status === 401) location.reload();
+  if (!response.ok) throw Error(String(response.status));
+  return response.json();
+}
+```
+
+`fetch` makes the HTTP request. The next two lines handle an expired session or an unsuccessful response. `response.json()` converts the response text into a JavaScript object. The refresh code uses this helper for `/api/snapshot`, then updates the cards and charts. The [code guide](docs/CODE_GUIDE.md#11-request-json-in-the-browser) explains each line.
+
+### 3.2 Backend: Python state, API and access
+
+| File | Main code | Responsibility |
+| --- | --- | --- |
+| `dashboard.py` | `DashboardState`, `TrendSeries`, `TrendBucket` | Validates accepted signals and keeps current values, bounded trends and profiles in memory. Its main entry point starts the station server. |
+| `station_server.py` | `Station`, `handler()`, `main()` | Runs the HTTP API, subscribes to MQTT, checks sign-in/roles and coordinates snapshots and numeric recording. |
+| `team_gateway.py` | `application()`, `main()` | Provides optional restricted team access through a separate proxy process. |
+| `station_camera.py` | `connection()`, `pairing_png()` | Supplies the optional camera connection and pairing information. |
+| `station_tls.py` | `main()` | Prepares the station's HTTPS certificate setup. MQTT TLS has separate settings. |
+
+This excerpt from the request handler in `station_server.py` answers the frontend request:
+
+```python
+if path == "/api/snapshot":
+    if role == "Viewer" and query.get("view") in PAGES[4:]:
+        return self.reply(status=403)
+    return self.json(station.snapshot(role, query, window))
+```
+
+The first line selects the endpoint. The next two deny restricted views to a Viewer. The last line builds the permitted snapshot and serializes it as the HTTP JSON response. This is an excerpt from an authenticated request handler, not a standalone server.
+
+The normal station shares these Python modules in one backend process. The machine collectors and optional team gateway run separately; each `.py` file does not require its own server.
+
+### 3.3 Acquisition: reading the machine
+
+| File / code | Responsibility |
 | --- | --- |
-| `Open Coating Monitor.cmd` | Opens the configured station through its PowerShell launchers. |
-| `Start-Station.ps1` | Starts or reuses the dashboard and launches configured readers. |
-| `Start-MachineData.ps1` | Starts the read-only machine-reader processes. |
-| `Start-TeamAccess.ps1` | Starts the optional HTTPS team gateway. |
-| `revpi_readonly.py` | Reads configured Revolution Pi inputs, verifies their layout and packages measurements. |
-| `coating_monitor_mqtt.py` | Signal catalogue, message construction, validation, MQTT utilities, replay and SQLite helpers. |
-| `schema.json` | Describes the measurement contract. |
-| `dashboard.py` | Keeps the selected trial's latest values, recent trends, profiles and connection information in memory. |
-| `station_server.py` | Handles sign-in, permissions, browser requests and optional numeric recording. |
-| `station_trials.py` | Associates saved samples with trials and reconstructs recorded numeric data. |
-| `station_archive.py` | Loads fixed historical reference datasets and verifies their checksums. |
-| `station_camera.py` | Prepares the optional phone-camera connection. |
-| `station_tls.py` | Prepares HTTPS certificate paths. |
-| `team_gateway.py` | Proxies permitted team requests to the local station. |
-| `dashboard.html` | Browser page shell. |
-| `dashboard.css` | Layout, colours and responsive styling. |
-| `dashboard.js` | Requests snapshots and handles trial selection, refresh and settings. |
-| `views.js` | Defines pages, labels and measurement bindings. |
-| `charts.js` | Selects and draws chart series. |
-| `phone-camera.js` | Handles phone-camera preview and browser capture. |
-| `station-assets/` | Icons, fonts, sign-in files and process illustrations. |
-| `station-data/` | Local historical reference files; review privacy before sharing. |
-| `tests/` | Contract, backend, integration, chart and browser checks. |
+| `revpi_readonly.py` / `STATIONS` | Defines the verified controller input mappings. |
+| `REMOTE_READER` | Runs over SSH and opens the controller process image read-only. Returns a sample as JSON text. |
+| `measurements()` | Checks identity, configuration, timestamp and input status; decodes and scales values, derives pressure difference and adds heartbeats. |
+| `main()` | Maintains the SSH connection and publishes the prepared messages to MQTT. |
 
-These modules share responsibilities within the application. They are not all separate servers.
+The reader is where a raw controller input becomes a physical value. Adding a display label alone does not read another sensor. Follow [Add a Printum reading](#5-add-a-printum-reading) when extending this path.
+
+### 3.4 Messaging and the data contract
+
+| File / code | Responsibility |
+| --- | --- |
+| `coating_monitor_mqtt.py` / `CATALOG` | Defines devices, signals, units and simulator rates. |
+| `envelope()`, `compact()`, `validate()` | Builds the measurement dictionary, serializes JSON and checks the topic/payload contract. |
+| `mqtt_client()`, `network()` | Configures Paho, credentials, optional TLS, connection and network-loop lifetime. |
+| `schema.json` | Declares the JSON measurement contract. |
+| `broker/mosquitto.conf`, `broker/acl` | Supplies local broker configuration and topic access rules; these are not the live site's configuration. |
+| `examples/node-red-mqtt-in.json` | Contains an optional Node-RED import example. The current dashboard does not depend on Node-RED. |
+
+`coating_monitor_mqtt.py` also contains the simulator, replay and SQLite utilities. These are functions/subcommands in a shared module, not additional components that must all run. See [MQTT, TCP and bandwidth](#7-mqtt-tcp-and-bandwidth) below.
+
+### 3.5 Storage, recorded trials and reference data
+
+| File / location | Responsibility |
+| --- | --- |
+| `station_trials.py` / `TrialRecordings` | Associates numeric samples with trials and rebuilds a saved trial for display. |
+| `coating_monitor_mqtt.py` / `archive_message()` | Stores the message and optional trial association in one SQLite transaction. |
+| `station_archive.py` | Loads fixed historical reference datasets and checks their hashes. |
+| `station-data/` | Contains local reference inputs; these are separate from newly recorded live data. |
+| `%USERPROFILE%\.coating-monitor-station\measurements.sqlite` | Stores the station's optional numeric recordings outside the source checkout. |
+
+The backend owns SQLite access. The frontend receives JSON from the API and does not open the database directly. [Recording and reopening a trial](#4-recording-and-reopening-a-trial) explains the tables and recording limits.
+
+### 3.6 Startup, dependencies, tests and documentation
+
+| File / folder | Responsibility |
+| --- | --- |
+| `Open Coating Monitor.cmd` | Operator entry point for the configured local station. |
+| `Start-Station.ps1` | Starts or reuses `dashboard.py` and starts readers when configured. |
+| `Start-MachineData.ps1` | Starts the separate read-only machine collectors. |
+| `Start-TeamAccess.ps1` | Starts the optional team gateway. |
+| `requirements.txt` | Lists the core Python dependencies. |
+| `requirements-readonly.txt`, `requirements-team.txt` | List additional reader and team-access dependencies. |
+| `tests/test_mqtt.py`, `tests/test_revpi_readonly.py` | Check message contracts and machine-input conversion. |
+| `tests/test_dashboard.py`, `tests/test_station.py` | Check dashboard state, API and recording behaviour. |
+| `tests/test_team_gateway.py`, `tests/test_phone_camera.py` | Check optional gateway and camera services. |
+| `tests/chart_contract.test.mjs`, `tests/browser_*.py` | Check chart contracts and browser interactions. |
+| `README.md`, `DASHBOARD.md`, `docs/` | Explain the architecture, operator workflow and code. |
+
+Startup follows `Open Coating Monitor.cmd` → `Start-Station.ps1` → `dashboard.py` → `station_server.main(DashboardState)`. The browser then loads its frontend files and requests the API. Docker, Kubernetes, Terraform and CI/CD are not prerequisites for this local startup.
 
 ## 4. Recording and reopening a trial
 
@@ -186,7 +260,35 @@ Keep source observation time and receipt time distinct. The `received_timestamp`
 
 Compare flow, pressure, temperature and thickness using qualified timing. Different stations see the same material at different times. Cross-web profiles need actual gauge position; the loop also needs direction, lap and material travel. A shared time axis alone cannot establish spatial alignment.
 
-## 7. Open and test
+## 7. MQTT, TCP and bandwidth
+
+**This application uses MQTT 3.1.1 over TCP.** MQTT defines topics, publishing and subscriptions; TCP carries the connection. JSON is the payload format. Mosquitto is the broker that forwards messages to matching subscribers. See the [MQTT 3.1.1 standard](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html).
+
+| Connection / setting | Current local implementation |
+| --- | --- |
+| Machine → reader | SSH over TCP, normally port 22; the controller process image is opened read-only. |
+| Reader → broker → backend | Paho MQTT 3.1.1 using its TCP transport. No MQTT WebSocket connection is configured. |
+| Live broker port | Launchers select 1883. This does not by itself establish whether encryption is enabled. |
+| Local development broker | Core default `127.0.0.1:18884`, a project-specific local port. |
+| MQTT TLS | Optional through `COATING_MONITOR_MQTT_TLS=1`, a CA file, or a client certificate/key pair. The port must also match the broker. |
+| Live delivery | QoS 0, `retain=False`. The station requests subscription QoS 1, but that does not upgrade the reader's QoS 0 messages. |
+| Simulator/replay | Non-retained outbox messages use QoS 1. Its delivery/recovery behaviour differs from the live reader. |
+| Timing | Reader: roughly one sample group per station per second. MQTT keepalive: 30 seconds; reconnect backoff: 1–10 seconds. |
+| Backend → browser | HTTP JSON snapshots, optionally through HTTPS. Live refresh schedules its next request 750 ms after the previous refresh finishes. |
+
+The registered TCP ports are **1883 for MQTT** and **8883 for secure MQTT**. Changing the port to 8883 does not turn on TLS; the client and broker must both be configured for it. [IANA port registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=mqtt).
+
+### How much bandwidth does the current reader need?
+
+With all four collectors healthy, the current mappings produce approximately **12 messages/second: eight numeric measurements and four heartbeats**. The coating collector currently contributes only a heartbeat. Catalogue rates such as 5 Hz or 10 Hz do not set this live reader's rate.
+
+An offline calculation using the current serializer and synthetic inputs produced **8,858 MQTT bytes/second**, or approximately **71 kbit/s in one direction**, including topics and MQTT PUBLISH headers. This is a calculated example, not measured VPN or machine traffic. The same messages forwarded to one station subscriber add approximately another 71 kbit/s on the broker's outgoing link.
+
+TCP/IP, TLS, VPN, SSH input traffic, browser snapshots, retransmissions and camera traffic are additional. For larger scalar-only examples, using a rounded 740 bytes/message gives about **0.59 Mbit/s for 100 signals at 1 Hz**, or **5.92 Mbit/s at 10 Hz**, per MQTT delivery leg. Profiles and video need separate sizing.
+
+The [network guide](docs/MQTT_NETWORK.md) includes the flowchart, per-collector calculation, exact fixture, TLS settings, QoS explanation and how to measure total traffic. Latency and source timestamp quality still need checking independently of bandwidth.
+
+## 8. Open and test
 
 **Configured local station:** open `Open Coating Monitor.cmd`, then sign in at `http://127.0.0.1:8080/` using the private station access files. The full station is not yet a portable source-only installation: reference mode needs private datasets and some HTTPS setup uses a sibling environment.
 
@@ -219,7 +321,7 @@ Run these in three separate terminals:
 
 These tests verify software behaviour. They do not establish physical calibration or machine qualification. Broker tests need Mosquitto; optional browser and gateway tests need their additional dependencies.
 
-## 8. Current limits and development direction
+## 9. Current limits and development direction
 
 - Keep the existing dashboard. FlowFuse, Grafana and alternative databases were evaluated separately; they are not embedded in this application.
 - SQLite is the implemented recorder. A different database needs a measured workload and migration plan; time-series data alone does not require TimescaleDB.

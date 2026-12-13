@@ -1,6 +1,6 @@
 # Coating Monitor: code explained line by line
 
-[Back to README](../README.md) ? [Operator guide](../DASHBOARD.md)
+[Back to README](../README.md) | [Code categories](../README.md#3-code-by-category-frontend-backend-and-supporting-files) | [MQTT network guide](MQTT_NETWORK.md) | [Operator guide](../DASHBOARD.md)
 
 This guide follows the current local station implementation, inspected on 13 December 2026. Each displayed source line is explained below its excerpt. It covers the core acquisition-to-display-and-recording path; it is not an annotation of every line in every module. Source line numbers refer to the local station revision, which is not yet fully published in this GitHub branch. Excerpts inside larger functions are not standalone programs.
 
@@ -23,7 +23,7 @@ flowchart TD
 
 ## 1. Decode the controller input
 
-File: `revpi_readonly.py`, source lines 96?97.
+File: `revpi_readonly.py`, source lines 96-97.
 
 ```python
     values = struct.unpack_from("<3h", image)
@@ -37,7 +37,7 @@ File: `revpi_readonly.py`, source lines 96?97.
 
 ## 2. Scale and package each configured signal
 
-File: `revpi_readonly.py`, source lines 102?107.
+File: `revpi_readonly.py`, source lines 102-107.
 
 ```python
     for index, signal in enumerate(spec['signals']):
@@ -59,7 +59,7 @@ File: `revpi_readonly.py`, source lines 102?107.
 
 ## 3. Receive one sample from the SSH stream
 
-File: `revpi_readonly.py`, source lines 171?173.
+File: `revpi_readonly.py`, source lines 171-173.
 
 ```python
                     sample=json.loads(line)
@@ -75,7 +75,7 @@ File: `revpi_readonly.py`, source lines 171?173.
 
 ## 4. Build the measurement envelope
 
-File: `coating_monitor_mqtt.py`, source lines 137?162.
+File: `coating_monitor_mqtt.py`, source lines 137-162.
 
 ```python
 def envelope(
@@ -137,7 +137,7 @@ def envelope(
 
 ## 5. Convert the dictionary to JSON
 
-File: `coating_monitor_mqtt.py`, source lines 133?134.
+File: `coating_monitor_mqtt.py`, source lines 133-134.
 
 ```python
 def compact(value):
@@ -151,7 +151,7 @@ def compact(value):
 
 ## 6. Publish the messages
 
-File: `revpi_readonly.py`, source lines 178?181.
+File: `revpi_readonly.py`, source lines 178-181.
 
 ```python
                     if client.is_connected():
@@ -169,7 +169,7 @@ File: `revpi_readonly.py`, source lines 178?181.
 
 ## 7. Validate before updating the display
 
-File: `dashboard.py`, source lines 168?180.
+File: `dashboard.py`, source lines 168-180.
 
 ```python
     def ingest(self, route, payload, retained=False):
@@ -205,7 +205,7 @@ File: `dashboard.py`, source lines 168?180.
 
 ## 8. Keep the latest value and recent history
 
-File: `dashboard.py`, source lines 211?218.
+File: `dashboard.py`, source lines 211-218.
 
 ```python
             key = device + "/" + signal
@@ -231,7 +231,7 @@ File: `dashboard.py`, source lines 211?218.
 
 ## 9. Decide whether to record a value
 
-File: `station_server.py`, source lines 208?220.
+File: `station_server.py`, source lines 208-220.
 
 ```python
     def observe(self, route, payload, retained):
@@ -267,7 +267,7 @@ File: `station_server.py`, source lines 208?220.
 
 ## 10. Commit the SQLite record
 
-File: `coating_monitor_mqtt.py`, source lines 921?933.
+File: `coating_monitor_mqtt.py`, source lines 921-933.
 
 ```python
 def archive_message(db, route, payload, *, station_session=None):
@@ -303,7 +303,7 @@ def archive_message(db, route, payload, *, station_session=None):
 
 ## 11. Request JSON in the browser
 
-File: `dashboard.js`, source lines 49?54.
+File: `dashboard.js`, source lines 49-54.
 
 ```javascript
 async function json(path, options = {}) {
@@ -325,7 +325,7 @@ async function json(path, options = {}) {
 
 ## 12. Send a setting change
 
-File: `dashboard.js`, source lines 681?687.
+File: `dashboard.js`, source lines 681-687.
 
 ```javascript
 async function setting(key, value) {
@@ -346,6 +346,66 @@ async function setting(key, value) {
 | 685 | Declare JSON and include the application request header checked by the server. |
 | 686 | Serialize the selected setting name and value as a one-property object. |
 | 687 | Complete the request and store the returned session preferences. Server-side role checks still apply. |
+
+## 13. Select the MQTT protocol and connection behaviour
+
+Category: messaging/backend. File: `coating_monitor_mqtt.py`, source lines 724-732.
+
+```python
+def mqtt_client(publisher, client_id=None):
+    client = mqtt.Client(
+        mqtt.CallbackAPIVersion.VERSION2,
+        client_id=client_id or "coating-monitor-" + uuid.uuid4().hex,
+        clean_session=client_id is None,
+        protocol=mqtt.MQTTv311,
+        manual_ack=not publisher,
+    )
+    client.reconnect_delay_set(1, 10)
+```
+
+| Source line | Explanation |
+| --- | --- |
+| 724 | Define a factory used by publishers and subscribers, with an optional stable client ID. |
+| 725 | Begin constructing the Paho client. |
+| 726 | Select Paho's version 2 callback signatures. This does not select MQTT 5. |
+| 727 | Use the supplied ID or create a unique ID for this client instance. |
+| 728 | Use a clean session for a generated ID; a supplied ID selects a persistent-session request. This alone does not provide durable acquisition storage. |
+| 729 | Explicitly select MQTT 3.1.1. |
+| 730 | Subscribers use manual MQTT acknowledgement; this does not add acknowledgements to QoS 0 publications. |
+| 731 | Finish construction. No transport argument is passed, so Paho uses its TCP default. |
+| 732 | Configure reconnect backoff between 1 and 10 seconds. |
+
+The remaining function configures queue limits, authentication and optional TLS. The live reader subsequently reduces its client queue limit to one. The browser uses HTTP to reach the backend; it does not call this Python function. [Paho client reference](https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html).
+
+## 14. Configure MQTT TLS
+
+Category: messaging/configuration. File: `coating_monitor_mqtt.py`, source lines 748-756.
+
+```python
+    ca = os.environ.get("COATING_MONITOR_MQTT_CA")
+    cert = os.environ.get("COATING_MONITOR_MQTT_CERT")
+    key = os.environ.get("COATING_MONITOR_MQTT_KEY")
+    if bool(cert) != bool(key):
+        raise ValueError(
+            "Supply both COATING_MONITOR_MQTT_CERT and COATING_MONITOR_MQTT_KEY for client authentication"
+        )
+    if ca or cert or os.environ.get("COATING_MONITOR_MQTT_TLS") == "1":
+        client.tls_set(ca_certs=ca, certfile=cert, keyfile=key)
+```
+
+| Source line | Explanation |
+| --- | --- |
+| 748 | Read the optional CA certificate path used for server trust. |
+| 749 | Read the optional client certificate path. |
+| 750 | Read the matching private-key path. |
+| 751 | Detect whether only one half of the client certificate/key pair was supplied. |
+| 752 | Raise a configuration error for an incomplete pair. |
+| 753 | Explain which environment variables must be supplied together. |
+| 754 | Finish the exception construction. |
+| 755 | Enable the TLS configuration path when a CA, client certificate or explicit TLS switch is present. |
+| 756 | Configure Paho TLS before connecting. The broker port remains controlled separately. |
+
+Keep private key contents out of source control. The TLS version negotiated by an actual connection depends on the client TLS library and broker; this code does not pin a specific TLS version. The [network guide](MQTT_NETWORK.md) explains ports, live versus simulator QoS and bandwidth without changing the deployed connection.
 
 ## How the remaining pieces connect
 
