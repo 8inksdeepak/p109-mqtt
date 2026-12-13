@@ -6,7 +6,7 @@ Coating Monitor displays and optionally records measurements from a coating line
 
 *Dashboard overview. These are software-generated demonstration readings, not a physical trial.*
 
-[Code explained line by line](docs/CODE_GUIDE.md) | [MQTT, TCP and bandwidth](docs/MQTT_NETWORK.md) | [Operator guide](DASHBOARD.md)
+[Code explained line by line](docs/CODE_GUIDE.md) | [MQTT, TCP and bandwidth](docs/MQTT_NETWORK.md) | [Timestamps, video and barcodes](docs/TIMESTAMPS_AND_BARCODES.md) | [Operator guide](DASHBOARD.md)
 
 ## Which code does this guide describe?
 
@@ -345,11 +345,46 @@ The existing line-speed binding is:
 
 The first item is the visible label, the second is the dashboard value key, and the third is the displayed unit. This defines a screen field; it does not connect to Printum. Accepted numeric readings need no new SQLite column because the current storage keeps the message as JSON.
 
-## 6. Time and position
+## 6. Timestamps, video, barcodes and sample identity
 
-Keep source observation time and receipt time distinct. The `received_timestamp` field is stamped while constructing the envelope; SQLite also records its own ingestion time. Neither automatically proves when the physical sensor sampled the material.
+Every saved record needs two answers: **what does it belong to, and when did the recorded event happen?** A barcode identifies a physical sample or roll. A timestamp identifies an event's time. A trial/run association connects the measurements and video to that sample. None of these replaces the others.
 
-Compare flow, pressure, temperature and thickness using qualified timing. Different stations see the same material at different times. Cross-web profiles need actual gauge position; the loop also needs direction, lap and material travel. A shared time axis alone cannot establish spatial alignment.
+### Which timestamps exist today?
+
+| Record / field | What the time actually means | Current limit |
+| --- | --- | --- |
+| Measurement `source_timestamp` | Time supplied by its source adapter. The RevPi reader stamps the controller process-image read. | May be null for sources without known absolute time; process-image read time is not verified physical sensor acquisition time. |
+| Measurement `received_timestamp` | Time the publisher builds the JSON envelope. | Despite the name, it is not the dashboard's MQTT receipt time. |
+| SQLite `messages.received_utc` | Station time when preparing the database insert. | Separate from source time and transaction completion. Saved-trial playback currently uses this ingestion timeline. |
+| Dashboard age / trend time | Elapsed time since the station accepted the message. | A newly arrived old source reading can appear fresh; full source ordering/freshness checks remain pending. |
+| Video timing log | Laptop UTC events, elapsed times, recording ID and trial references. | Records start/stop requests and acknowledgements, not camera exposure time for each frame. |
+| Barcode-scan event | Should identify when the station received a scan and which sample it resolved to. | **Not implemented.** There is no sample register or barcode-event storage yet. |
+
+For new records, use UTC timestamps with an explicit timezone, for example `2026-12-13T10:00:00.123Z`, and convert to the named local timezone for display. Keep the original source clock/counter and timestamp meaning. Decimal places describe the stored format, not proven timing accuracy. The `Z` suffix denotes UTC in [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339).
+
+### How should video connect to measurements?
+
+The current phone-camera feature saves video separately from numeric recordings. **Save timing log** downloads its companion JSON. Keep that log with the actual video and verify the download. The log records `selected_trial` and `numeric_recording_trial`; a selected historical trial does not turn a current video into historical footage.
+
+Frame-by-frame sensor alignment is **not yet verified**. At a requested 30 frames/second, one frame interval is about 33.33 ms. The current controller reader supplies roughly one sample group per second, so it cannot supply 30 independent observations per second. Matching filenames, pressing Start together, or drawing timestamps over video does not establish exposure-to-sensor alignment.
+
+The completed integration needs actual frame identity/timing, a validated relationship between the camera and sensor clocks, and an error bound measured over a representative recording. Keep missing frames, delayed readings and unknown times explicit. Camera capture time, measurement time and file-save time must stay distinct.
+
+### What should the barcode do?
+
+**Proposed workflow — still to implement:**
+
+1. Put a stable sample/roll identifier on the physical label. The code identifies the item; the database holds its measurements, video references and history.
+2. Scan it before recording. Resolve it in a sample register and show the sample, batch and trial for the operator to check. Unknown or conflicting labels need registration/correction before association.
+3. Create a distinct run ID for that recording interval. Save a scan event with its own ID, sample/trial/run IDs, observation time and timestamp meaning.
+4. Link accepted measurements, video recordings and any bare-substrate reference to that same run and sample. Keep start/stop events and the original source timestamps.
+5. Scan the label later to reopen the sample's runs, readings, video and timing logs. A new scan must not silently relabel earlier data.
+
+**The current camera-pairing QR code only connects the phone camera. It is not a sample barcode.** Also, typing or scanning a barcode into the trial field does not change the readers' `trial_id`: publishers and the selected station trial must agree. The current numeric recorder excludes string-only barcode events, so they need their own defined storage path.
+
+Today's recording groups are identified by environment, trial and day; stopping and restarting the same trial on the same day reuses that group. A separate run ID and persistent start/stop history are still needed for the workflow above.
+
+For a moving web, record actual travel position, direction and lap where available. A barcode scan tells us which material was selected, not when that material passed every sensor. Cross-web thickness profiles also need measured gauge positions. See the [detailed timestamp and barcode guide](docs/TIMESTAMPS_AND_BARCODES.md) for the field definitions, flowchart, code examples and implementation checklist.
 
 ## 7. MQTT, TCP and bandwidth
 
@@ -415,6 +450,7 @@ These tests verify software behaviour. They do not establish physical calibratio
 ## 9. Current limits and development direction
 
 - **Live Micro-Epsilon integration is pending.** Add and verify a physical gauge reader; existing thickness fields, simulation and historical replay do not establish a live connection. See [measurement status](#micro-epsilon-measurement-status).
+- **Traceability work remains:** barcode/sample registration, distinct run IDs, persistent scan/start/stop events, automatic video-file association and verified frame-to-measurement timing. Existing timestamps and video timing logs are a starting point, not completed synchronization. See [timestamps, video and barcodes](docs/TIMESTAMPS_AND_BARCODES.md).
 - Keep the existing dashboard. FlowFuse, Grafana and alternative databases were evaluated separately; they are not embedded in this application.
 - SQLite is the implemented recorder. A different database needs a measured workload and migration plan; time-series data alone does not require TimescaleDB.
 - Fix old/reordered messages being accepted as fresh, add an explicit browser request timeout, and make historical reference dependencies optional. The naming change did not fix these review findings.
